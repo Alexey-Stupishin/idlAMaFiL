@@ -37,6 +37,7 @@
 ;   (out)     physLength      (N dblarr)    length of line passed through the voxel in units of solar radius
 ;                                           (line starts/ends at the specified chromosphere level or
 ;                                            at the non-photospheric bounds)  
+;   (out)     physLToStart    (N dblarr)    length of line passed through the voxel from the voxel to line start in units of solar radius
 ;   (out)     avField         (N dblarr)    average field of line passed through the voxel in units of GX-box field  
 ;   (out)     startIdx        (N lonarr)    voxel index of the line start 
 ;   (out)     endIdx          (N lonarr)    voxel index of the line end 
@@ -113,7 +114,7 @@ function gx_box_calculate_lines $
     , lib_location, box $ ; Required
     , inputSeeds = inputSeeds, maxLength = maxLength $ ; Optional input
     , _extra = _extra $ ; Optional input
-    , status = status, physLength = physLength, avField = avField $ ; Optional output
+    , status = status, physLength = physLength, physLToStart = physLToStart, avField = avField $ ; Optional output
     , startIdx = startIdx, endIdx = endIdx, apexIdx = apexIdx, seedIdx = seedIdx $ ; Optional output
     , totalLength = totalLength, nLines = nLines, nPassed = nPassed $ ; Optional output
     , coords = coords, linesPos = linesPos, linesLength = linesLength, linesIndex = linesIndex $ ; Optional output
@@ -128,7 +129,7 @@ function gx_box_calculate_lines $
     version_info = gx_box_field_library_version(lib_location)
 ;    print, version_info
   
-    value = bytarr(24)
+    value = bytarr(25)
   
     Nseeds = lonarr(1) 
     if keyword_set(inputSeeds) and not isa(inputSeeds, /NULL) then begin
@@ -148,16 +149,17 @@ function gx_box_calculate_lines $
         reduce_passed = 3
     endelse
   
-    if arg_present(status)      then vstatus      = lonarr(NVox) else gxl_setNULL, vstatus,      value, 5 
-    if arg_present(physLength)  then vphysLength  = dblarr(NVox) else gxl_setNULL, vphysLength,  value, 6 
-    if arg_present(avField)     then vavField     = dblarr(NVox) else gxl_setNULL, vavField,     value, 7 
-    if arg_present(startIdx)    then vstartIdx    = lonarr(NVox) else gxl_setNULL, vstartIdx,    value, 8 
-    if arg_present(endIdx)      then vendIdx      = lonarr(NVox) else gxl_setNULL, vendIdx,      value, 9 
-    if arg_present(apexIdx)     then vapexIdx     = lonarr(NVox) else gxl_setNULL, vapexIdx,     value, 10 
-    if arg_present(seedIdx)     then vseedIdx     = lonarr(NVox) else gxl_setNULL, vseedIdx,     value, 11
+    if arg_present(status)       then vstatus       = lonarr(NVox) else gxl_setNULL, vstatus,       value, 5 
+    if arg_present(physLength)   then vphysLength   = dblarr(NVox) else gxl_setNULL, vphysLength,   value, 6 
+    if arg_present(physLToStart) then vphysLToStart = dblarr(NVox) else gxl_setNULL, vphysLToStart, value, 7 
+    if arg_present(avField)      then vavField      = dblarr(NVox) else gxl_setNULL, vavField,      value, 8 
+    if arg_present(startIdx)     then vstartIdx     = lonarr(NVox) else gxl_setNULL, vstartIdx,     value, 9 
+    if arg_present(endIdx)       then vendIdx       = lonarr(NVox) else gxl_setNULL, vendIdx,       value, 10 
+    if arg_present(apexIdx)      then vapexIdx      = lonarr(NVox) else gxl_setNULL, vapexIdx,      value, 11 
+    if arg_present(seedIdx)      then vseedIdx      = lonarr(NVox) else gxl_setNULL, vseedIdx,      value, 12
     
-    if arg_present(codes)       then vcodes       = lonarr(NVox) else gxl_setNULL, vcodes,       value, 22 
-    if arg_present(times)       then vtimes       = dblarr(NVox) else gxl_setNULL, vtimes,       value, 23
+    if arg_present(codes)        then vcodes        = lonarr(NVox) else gxl_setNULL, vcodes,        value, 23 
+    if arg_present(times)        then vtimes        = dblarr(NVox) else gxl_setNULL, vtimes,        value, 24
      
     vmaxLength = ulon64arr(1)
     if keyword_set(maxLength) then vmaxLength[0] = maxLength
@@ -227,28 +229,29 @@ function gx_box_calculate_lines $
     t0 = systime(/seconds)
     non_stored = CALL_EXTERNAL(lib_location, 'mfoLines', parameterMap $                 ; 0
                           , s3D, bx, by, bz $                                           ; 1-4
-                          , vstatus, vphysLength, vavField $                            ; 5-7
-                          , vstartIdx, vendIdx, vapexIdx, vseedIdx $                    ; 8-11
-                          , vseeds, Nseeds $                                            ; 12-13                                                    
-                          , vmaxLength, vtotalLength, vnLines, vnPassed $               ; 14-17
-                          , vcoords, vlinesPos, vlinesLength, vlinesIndex $             ; 18-21
-                          , vcodes, vtimes $                                            ; 22-23
+                          , vstatus, vphysLength, vphysLToStart, vavField $             ; 5-8
+                          , vstartIdx, vendIdx, vapexIdx, vseedIdx $                    ; 9-12
+                          , vseeds, Nseeds $                                            ; 13-14                                                    
+                          , vmaxLength, vtotalLength, vnLines, vnPassed $               ; 15-18
+                          , vcoords, vlinesPos, vlinesLength, vlinesIndex $             ; 19-22
+                          , vcodes, vtimes $                                            ; 23-24
                           , VALUE = value, /CDECL, /UNLOAD)
     calctime = systime(/seconds) - t0
 
     if arg_present(nPassed)    then nPassed    = vnPassed[0]
     
-    if arg_present(status)     then status     = vstatus
-    if arg_present(physLength) then physLength = vphysLength*box.dr[0]
-    if arg_present(avField)    then avField    = vavField
+    if arg_present(status)       then status     = vstatus
+    if arg_present(physLength)   then physLength = vphysLength*box.dr[0]
+    if arg_present(physLToStart) then physLToStart = vphysLToStart*box.dr[0]
+    if arg_present(avField)      then avField    = vavField
 
-    if arg_present(startIdx)   then startIdx   = vstartIdx
-    if arg_present(endIdx)     then endIdx     = vendIdx
-    if arg_present(apexIdx)    then apexIdx    = vapexIdx
-    if arg_present(seedIdx)    then seedIdx    = vseedIdx
+    if arg_present(startIdx)     then startIdx   = vstartIdx
+    if arg_present(endIdx)       then endIdx     = vendIdx
+    if arg_present(apexIdx)      then apexIdx    = vapexIdx
+    if arg_present(seedIdx)      then seedIdx    = vseedIdx
 
-    if arg_present(codes)      then codes      = vcodes
-    if arg_present(times)      then times      = vtimes
+    if arg_present(codes)        then codes      = vcodes
+    if arg_present(times)        then times      = vtimes
         
     if arg_present(totalLength)  then totalLength = vtotalLength[0]
     
