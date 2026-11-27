@@ -2,8 +2,8 @@
 ; IDL Wrapper to external call to claculate magnetic fields line properties
 ;   using Weighted Wiegelmann NLFF Field Reconstruction library
 ;   
-; v 4.6.26.1018 (rev.57)
-; min WWWNLFFFReconstruction version: v 4.6.26.921 (rev.81)
+; v 4.7.27.1127 (rev.61)
+; min WWWNLFFFReconstruction version: v 4.6.26.1127 (rev.85)
 ; 
 ; Call: see parameters and comments below
 ; 

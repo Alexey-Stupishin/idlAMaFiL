@@ -9,3 +9,6 @@
 * 29 September 2026 - bug fixing
 * 18 October 2026 - bug fixing
 * 21 October 2026 - submodule AMaFiL update (v 4.6.26.1021, rev.82)
+* 27 November 2026
+	* submodule AMaFiL update (v 4.7.26.1127, rev.85)
+	* Add length-to-line-start output to gx_box_calculate_lines (v 4.7.27.1127, rev.61)
