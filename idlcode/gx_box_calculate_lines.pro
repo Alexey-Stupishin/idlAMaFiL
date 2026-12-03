@@ -2,8 +2,8 @@
 ; IDL Wrapper to external call to claculate magnetic fields line properties
 ;   using Weighted Wiegelmann NLFF Field Reconstruction library
 ;   
-; v 4.7.27.1127 (rev.61)
-; min WWWNLFFFReconstruction version: v 4.6.26.1127 (rev.85)
+; v 4.7.26.1203 (rev.62)
+; min WWWNLFFFReconstruction version: v 4.7.26.1203 (rev.86)
 ; 
 ; Call: see parameters and comments below
 ; 
@@ -171,10 +171,10 @@ function gx_box_calculate_lines $
     vm = vmaxLength[0]
     use_coords = vm gt 0 and arg_present(coords) 
     
-    if use_coords                              then vcoords      = dblarr(4*vm)    else gxl_setNULL, vcoords,      value, 18 
-    if use_coords and arg_present(linesPos)    then vlinesPos    = ulon64arr(NVox) else gxl_setNULL, vlinesPos,    value, 19
-    if use_coords and arg_present(linesLength) then vlinesLength = lonarr(NVox)    else gxl_setNULL, vlinesLength, value, 20 
-    if use_coords and arg_present(linesIndex)  then vlinesIndex  = lonarr(NVox)    else gxl_setNULL, vlinesIndex,  value, 21 
+    if use_coords                              then vcoords      = dblarr(4*vm)    else gxl_setNULL, vcoords,      value, 19 
+    if use_coords and arg_present(linesPos)    then vlinesPos    = ulon64arr(NVox) else gxl_setNULL, vlinesPos,    value, 20
+    if use_coords and arg_present(linesLength) then vlinesLength = lonarr(NVox)    else gxl_setNULL, vlinesLength, value, 21 
+    if use_coords and arg_present(linesIndex)  then vlinesIndex  = lonarr(NVox)    else gxl_setNULL, vlinesIndex,  value, 22 
     
     internal_convert = 1
     n = n_tags(_extra)
