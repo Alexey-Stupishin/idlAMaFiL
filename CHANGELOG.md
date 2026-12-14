@@ -15,3 +15,4 @@
 * 03 December 2026
 	* submodule AMaFiL update (v 4.7.26.1203, rev.86)
 	* bug fixing
+* 13 December 2026 - submodule AMaFiL update (v 4.7.26.1213, rev.87)
